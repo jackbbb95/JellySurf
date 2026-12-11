@@ -15,7 +15,7 @@ namespace Jellyfin.Plugin.JellySurf.Channel;
 /// </summary>
 public class JellySurfChannel : IChannel, IRequiresMediaInfoCallback
 {
-    private const string AssetVersion = "8";
+    private const string AssetVersion = "9";
     private const string ChannelThumbResourceName = "Jellyfin.Plugin.JellySurf.Resources.assets.channel-thumb.jpg";
     private static readonly DateTime BaseSortDateUtc = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
@@ -66,7 +66,7 @@ public class JellySurfChannel : IChannel, IRequiresMediaInfoCallback
                 ChannelMediaType.Video
             ],
             MaxPageSize = 20,
-            AutoRefreshLevels = 0
+            AutoRefreshLevels = 1
         };
     }
 
