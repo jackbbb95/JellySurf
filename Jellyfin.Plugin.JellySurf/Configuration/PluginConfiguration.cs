@@ -58,6 +58,14 @@ public class PluginConfiguration : BasePluginConfiguration
         "movies-all",
         "movies-unwatched",
         "episodes-all",
-        "both-all"
+        "both-all",
+        "movies-comedy",
+        "movies-action",
+        "movies-scifi",
+        "movies-horror",
+        "movies-thriller",
+        "movies-drama"
     ];
+
+    public string[] HiddenChannelPresets { get; set; } = Array.Empty<string>();
 }

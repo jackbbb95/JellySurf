@@ -111,6 +111,7 @@ public class JellySurfTriggerListener : IHostedService
                 {
                     MediaType = preset.MediaType,
                     WatchFilter = preset.WatchFilter.ToString(),
+                    Genres = preset.GenreFilter.ToArray(),
                     TargetSessionId = sessionId
                 };
 

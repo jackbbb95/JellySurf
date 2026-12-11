@@ -227,6 +227,122 @@ POSTERS = [
 ]
 
 
+GENRE_POSTERS = [
+    (
+        "movies-comedy", "Comedy", "CH 06", "#ffe066",
+        "linear-gradient(155deg, #26210a 0%, #3f3710 52%, #5c5016 100%)",
+        "Comfort laughs on tap",
+        """
+        <svg width="400" height="400" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="200" cy="200" r="186" stroke="#ffe066" stroke-width="2" stroke-opacity="0.25" stroke-dasharray="10 10"/>
+          <circle cx="200" cy="200" r="136" stroke="#ffe066" stroke-width="16"/>
+          <circle cx="158" cy="176" r="18" fill="#ffe066"/>
+          <circle cx="242" cy="176" r="18" fill="#ffe066"/>
+          <path d="M132 226 C 164 276, 236 276, 268 226" stroke="#ffe066" stroke-width="16" stroke-linecap="round"/>
+        </svg>
+        """,
+    ),
+    (
+        "movies-action", "Action", "CH 07", "#ff8a3d",
+        "linear-gradient(155deg, #2a1305 0%, #4c230a 52%, #6d330f 100%)",
+        "Explosions, no plot required",
+        """
+        <svg width="400" height="400" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="200" cy="200" r="186" stroke="#ff8a3d" stroke-width="2" stroke-opacity="0.25" stroke-dasharray="10 10"/>
+          <path d="M226 40 L116 220 H194 L168 360 L290 172 H206 Z" fill="#ff8a3d"/>
+          <path d="M60 92 L118 128" stroke="#ff8a3d" stroke-width="12" stroke-linecap="round"/>
+          <path d="M44 176 L112 186" stroke="#ff8a3d" stroke-width="12" stroke-linecap="round"/>
+          <path d="M68 262 L128 236" stroke="#ff8a3d" stroke-width="12" stroke-linecap="round"/>
+        </svg>
+        """,
+    ),
+    (
+        "movies-scifi", "Sci-Fi", "CH 08", "#6ec6ff",
+        "linear-gradient(155deg, #08122e 0%, #0e1d4a 52%, #152b66 100%)",
+        "Tomorrow's problems, tonight",
+        """
+        <svg width="400" height="400" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="200" cy="200" r="186" stroke="#6ec6ff" stroke-width="2" stroke-opacity="0.25" stroke-dasharray="10 10"/>
+          <circle cx="200" cy="200" r="98" fill="#6ec6ff" fill-opacity="0.18" stroke="#6ec6ff" stroke-width="8"/>
+          <path d="M64 250 C 128 300, 272 300, 336 250" stroke="#6ec6ff" stroke-width="10" stroke-linecap="round" stroke-opacity="0.75"/>
+          <ellipse cx="200" cy="200" rx="166" ry="54" transform="rotate(-24 200 200)" stroke="#6ec6ff" stroke-width="8"/>
+          <circle cx="334" cy="140" r="14" fill="#6ec6ff"/>
+          <circle cx="86" cy="78" r="8" fill="#6ec6ff"/>
+          <circle cx="312" cy="328" r="6" fill="#6ec6ff"/>
+        </svg>
+        """,
+    ),
+    (
+        "movies-horror", "Horror", "CH 09", "#9ad93c",
+        "linear-gradient(155deg, #0b150a 0%, #16240f 52%, #213617 100%)",
+        "Watch through your fingers",
+        """
+        <svg width="400" height="400" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="200" cy="200" r="186" stroke="#9ad93c" stroke-width="2" stroke-opacity="0.25" stroke-dasharray="10 10"/>
+          <path d="M36 200 C 118 84, 282 84, 364 200 C 282 316, 118 316, 36 200 Z" stroke="#9ad93c" stroke-width="12"/>
+          <circle cx="200" cy="200" r="60" fill="#9ad93c"/>
+          <circle cx="200" cy="200" r="24" fill="#0b150a"/>
+          <path d="M72 56 L128 120" stroke="#9ad93c" stroke-width="10" stroke-linecap="round" stroke-opacity="0.7"/>
+          <path d="M112 40 L152 92" stroke="#9ad93c" stroke-width="6" stroke-linecap="round" stroke-opacity="0.5"/>
+        </svg>
+        """,
+    ),
+    (
+        "movies-thriller", "Thriller", "CH 10", "#ff5c8a",
+        "linear-gradient(155deg, #24060f 0%, #3d0b1b 52%, #570f27 100%)",
+        "Edge of the seat, always",
+        """
+        <svg width="400" height="400" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="200" cy="200" r="186" stroke="#ff5c8a" stroke-width="2" stroke-opacity="0.25" stroke-dasharray="10 10"/>
+          <path d="M92 324 L300 76" stroke="#ff5c8a" stroke-width="26" stroke-linecap="round"/>
+          <path d="M150 336 L336 124" stroke="#ff5c8a" stroke-width="8" stroke-linecap="round" stroke-opacity="0.5"/>
+          <path d="M64 274 L140 336" stroke="#ff5c8a" stroke-width="8" stroke-linecap="round" stroke-opacity="0.5"/>
+          <circle cx="268" cy="112" r="12" fill="#ffffff"/>
+        </svg>
+        """,
+    ),
+    (
+        "movies-drama", "Drama", "CH 11", "#c9a7ff",
+        "linear-gradient(155deg, #170a24 0%, #26113a 52%, #351951 100%)",
+        "Feelings, but in widescreen",
+        """
+        <svg width="400" height="400" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="200" cy="200" r="186" stroke="#c9a7ff" stroke-width="2" stroke-opacity="0.25" stroke-dasharray="10 10"/>
+          <path d="M200 52 C 284 156, 330 216, 330 260 A 130 130 0 0 1 70 260 C 70 216, 116 156, 200 52 Z"
+                fill="#c9a7ff" fill-opacity="0.9"/>
+          <path d="M152 274 C 176 240, 224 240, 248 274" stroke="#26113a" stroke-width="12" stroke-linecap="round"/>
+          <circle cx="160" cy="222" r="12" fill="#26113a"/>
+          <circle cx="240" cy="222" r="12" fill="#26113a"/>
+        </svg>
+        """,
+    ),
+]
+
+
+def rgba(hex_color: str, alpha: float) -> str:
+    value = hex_color.lstrip("#")
+    red, green, blue = (int(value[i:i + 2], 16) for i in (0, 2, 4))
+    return f"rgba({red}, {green}, {blue}, {alpha})"
+
+
+for genre_key, genre_name, genre_channel, genre_accent, genre_bg, genre_subtitle, genre_svg in GENRE_POSTERS:
+    POSTERS.append(
+        {
+            "filename": f"{genre_key}.jpg",
+            "bg": genre_bg,
+            "accent": genre_accent,
+            "title_color": "#ffffff",
+            "subtitle_color": rgba(genre_accent, 0.8),
+            "pill_bg": rgba(genre_accent, 0.16),
+            "pill_border": rgba(genre_accent, 0.48),
+            "channel": genre_channel,
+            "title_lines": ("Surf", genre_name),
+            "subtitle": genre_subtitle,
+            "svg": genre_svg,
+        }
+    )
+
+
 def render_poster_html(spec: dict) -> str:
     line1 = html.escape(spec["title_lines"][0])
     line2 = html.escape(spec["title_lines"][1])

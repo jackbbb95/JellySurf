@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using System.Text.RegularExpressions;
 using Jellyfin.Plugin.JellySurf.Api.Models;
+using Jellyfin.Plugin.JellySurf.Channel;
 using Jellyfin.Plugin.JellySurf.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -17,15 +18,9 @@ namespace Jellyfin.Plugin.JellySurf.Api;
 public partial class JellySurfController : ControllerBase
 {
     private const string AssetResourcePrefix = "Jellyfin.Plugin.JellySurf.Resources.assets.";
-    private static readonly HashSet<string> AllowedAssetNames = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "channel-thumb",
-        "movies-watched",
-        "movies-all",
-        "movies-unwatched",
-        "episodes-all",
-        "both-all"
-    };
+    private static readonly HashSet<string> AllowedAssetNames = new(
+        JellySurfPresets.All.Select(preset => preset.Key).Append("channel-thumb"),
+        StringComparer.OrdinalIgnoreCase);
 
     private readonly JellySurfService _surfService;
     private readonly ILogger<JellySurfController> _logger;

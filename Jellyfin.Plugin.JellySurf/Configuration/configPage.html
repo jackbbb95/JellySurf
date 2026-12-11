@@ -91,9 +91,9 @@
                 </div>
 
                 <div class="inputContainer">
-                    <label class="inputLabel inputLabelUnfocused">Google TV / Channel Preset Order</label>
+                    <label class="inputLabel inputLabelUnfocused">Google TV / Channel Tiles</label>
                     <div id="ChannelPresetOrderList" style="margin-top: 6px; margin-bottom: 6px;"></div>
-                    <div class="fieldDescription">Controls the numbered order (01, 02, ...) shown in Jellyfin's native JellySurf channel. Run <strong>Refresh Internet Channels</strong> after changing order.</div>
+                    <div class="fieldDescription">Uncheck a tile to hide it from Jellyfin's native JellySurf channel; reorder with Move Up/Down. Run <strong>Refresh Internet Channels</strong> after changing tiles.</div>
                 </div>
 
                 <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
@@ -117,9 +117,16 @@
                 { key: 'movies-all', name: 'Surf Random Movie' },
                 { key: 'movies-unwatched', name: 'Surf Unwatched Movie' },
                 { key: 'episodes-all', name: 'Surf Random Episode' },
-                { key: 'both-all', name: 'Surf Anything' }
+                { key: 'both-all', name: 'Surf Anything' },
+                { key: 'movies-comedy', name: 'Surf Comedy' },
+                { key: 'movies-action', name: 'Surf Action' },
+                { key: 'movies-scifi', name: 'Surf Sci-Fi' },
+                { key: 'movies-horror', name: 'Surf Horror' },
+                { key: 'movies-thriller', name: 'Surf Thriller' },
+                { key: 'movies-drama', name: 'Surf Drama' }
             ];
             let currentPresetOrder = PRESET_DEFS.map((p) => p.key);
+            let hiddenPresetKeys = new Set();
             let loadedIncludedLibraryIds = [];
             let renderedLibraryIds = [];
 
@@ -274,8 +281,11 @@
                 const container = page.querySelector('#ChannelPresetOrderList');
                 container.textContent = '';
 
+                let visibleNumber = 0;
+
                 currentPresetOrder.forEach((key, idx) => {
                     const def = PRESET_DEFS.find((p) => p.key === key);
+                    const isVisible = !hiddenPresetKeys.has(key);
                     const row = document.createElement('div');
                     row.style.display = 'flex';
                     row.style.alignItems = 'center';
@@ -286,10 +296,40 @@
                     row.style.borderRadius = '6px';
                     row.style.background = 'rgba(255,255,255,0.05)';
 
-                    const label = document.createElement('span');
-                    const prefix = String(idx + 1).padStart(2, '0');
-                    label.textContent = prefix + ' - ' + (def ? def.name : key);
-                    label.style.fontWeight = '500';
+                    const label = document.createElement('label');
+                    label.className = 'emby-checkbox-label';
+                    label.style.display = 'flex';
+                    label.style.alignItems = 'center';
+                    label.style.flex = '1 1 auto';
+                    label.title = 'Show this tile in the channel';
+
+                    const toggle = document.createElement('input');
+                    toggle.type = 'checkbox';
+                    toggle.setAttribute('is', 'emby-checkbox');
+                    toggle.className = 'cs-preset-visible';
+                    toggle.dataset.presetKey = key;
+                    toggle.checked = isVisible;
+                    toggle.addEventListener('change', () => {
+                        if (toggle.checked) {
+                            hiddenPresetKeys.delete(key);
+                        } else {
+                            hiddenPresetKeys.add(key);
+                        }
+                        renderPresetOrder(page);
+                    });
+
+                    const text = document.createElement('span');
+                    if (isVisible) {
+                        visibleNumber += 1;
+                        text.textContent = String(visibleNumber).padStart(2, '0') + ' - ' + (def ? def.name : key);
+                    } else {
+                        text.textContent = 'Hidden - ' + (def ? def.name : key);
+                        text.style.opacity = '0.55';
+                    }
+                    text.style.fontWeight = '500';
+
+                    label.appendChild(toggle);
+                    label.appendChild(text);
 
                     const actions = document.createElement('div');
                     actions.style.display = 'flex';
@@ -362,6 +402,10 @@
                         : '';
 
                     loadedIncludedLibraryIds = Array.isArray(config.IncludedLibraryIds) ? config.IncludedLibraryIds : [];
+                    hiddenPresetKeys = new Set(
+                        (Array.isArray(config.HiddenChannelPresets) ? config.HiddenChannelPresets : [])
+                            .map((key) => String(key || '').trim().toLowerCase())
+                    );
                     currentPresetOrder = normalizePresetOrder(config.ChannelPresetOrder);
                     renderPresetOrder(page);
                     updatePreview(page);
@@ -407,6 +451,7 @@
                     }
 
                     config.ChannelPresetOrder = currentPresetOrder.slice();
+                    config.HiddenChannelPresets = currentPresetOrder.filter((key) => hiddenPresetKeys.has(key));
 
                     return ApiClient.updatePluginConfiguration(pluginId, config);
                 }).then((result) => {
