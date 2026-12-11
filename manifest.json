@@ -1,0 +1,12 @@
+[
+  {
+    "guid": "8d3f9c4b-7a2e-4f18-9c61-2b5e4d8a1f30",
+    "name": "JellySurf",
+    "description": "Flip into a random movie or TV episode at a start-biased timestamp — natively on Web, Google TV, Apple TV, and mobile.",
+    "overview": "Channel-surf your Jellyfin library at a start-biased timestamp with full direct play.",
+    "owner": "jackbbb95",
+    "category": "General",
+    "imageUrl": "https://raw.githubusercontent.com/jackbbb95/JellySurf/main/Jellyfin.Plugin.JellySurf/Resources/assets/channel-thumb.jpg",
+    "versions": []
+  }
+]
