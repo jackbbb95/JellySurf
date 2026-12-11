@@ -15,7 +15,7 @@ namespace Jellyfin.Plugin.JellySurf.Channel;
 /// </summary>
 public class JellySurfChannel : IChannel, IRequiresMediaInfoCallback
 {
-    private const string AssetVersion = "7";
+    private const string AssetVersion = "8";
     private const string ChannelThumbResourceName = "Jellyfin.Plugin.JellySurf.Resources.assets.channel-thumb.jpg";
     private static readonly DateTime BaseSortDateUtc = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
@@ -82,7 +82,7 @@ public class JellySurfChannel : IChannel, IRequiresMediaInfoCallback
                 Name = $"{index + 1:D2} - {preset.Name}",
                 IndexNumber = index + 1,
                 DateCreated = BaseSortDateUtc.AddMinutes(-index),
-                ImageUrl = $"{baseApiUrl}/JellySurf/assets/{preset.Key}.jpg?v={AssetVersion}",
+                ImageUrl = $"{baseApiUrl}/JellySurf/assets/v{AssetVersion}/{preset.Key}.jpg",
                 Overview = preset.Overview,
                 Type = ChannelItemType.Media,
                 ContentType = ChannelMediaContentType.Movie,

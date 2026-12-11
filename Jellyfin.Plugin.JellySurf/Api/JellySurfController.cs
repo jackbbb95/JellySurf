@@ -115,11 +115,12 @@ public partial class JellySurfController : ControllerBase
     }
 
     [HttpGet("assets/{name}.jpg")]
+    [HttpGet("assets/{version}/{name}.jpg")]
     [AllowAnonymous]
     [Produces("image/jpeg")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public IActionResult GetAssetImage(string name)
+    public IActionResult GetAssetImage(string name, string? version = null)
     {
         if (string.IsNullOrWhiteSpace(name) || !AllowedAssetNames.Contains(name))
         {
