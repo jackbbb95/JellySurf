@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>JellySurf</title>
+</head>
+<body>
+<div id="JellySurfConfigPage"
+     data-role="page"
+     class="page type-interior pluginConfigurationPage"
+     data-require="emby-input,emby-button,emby-select,emby-checkbox">
+    <div data-role="content">
+        <div class="content-primary">
+            <form id="JellySurfConfigForm">
+                <div class="sectionTitleContainer flex align-items-center">
+                    <h2 class="sectionTitle">JellySurf Settings</h2>
+                </div>
+
+                <div class="selectContainer">
+                    <label class="selectLabel" for="DefaultMediaType">Default Media Type</label>
+                    <select is="emby-select" id="DefaultMediaType" name="DefaultMediaType" class="emby-select-withcolor emby-select">
+                        <option value="Movies">Movies</option>
+                        <option value="Episodes">TV Episodes</option>
+                        <option value="Both">Both Movies &amp; Episodes</option>
+                    </select>
+                </div>
+
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="MinStartPercent">Minimum Start Percent (%)</label>
+                    <input id="MinStartPercent" name="MinStartPercent" type="number" is="emby-input" min="0" max="100" step="0.5" />
+                    <div class="fieldDescription">Earliest percentage into the runtime that JellySurf can jump (0–100).</div>
+                </div>
+
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="MaxStartPercent">Maximum Start Percent (%)</label>
+                    <input id="MaxStartPercent" name="MaxStartPercent" type="number" is="emby-input" min="0" max="100" step="0.5" />
+                    <div class="fieldDescription">Latest percentage into the runtime that JellySurf can jump (0–100).</div>
+                </div>
+
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="BiasExponent">Start Bias Exponent</label>
+                    <input id="BiasExponent" name="BiasExponent" type="number" is="emby-input" min="0.1" max="10" step="0.1" />
+                    <div class="fieldDescription">Values &gt; 1.0 skew random jumps closer to the beginning (1.0 = uniform, 2.2 = strong start bias).</div>
+                </div>
+
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="MinRemainingMinutesMovies">Minimum Remaining Minutes (Movies)</label>
+                    <input id="MinRemainingMinutesMovies" name="MinRemainingMinutesMovies" type="number" is="emby-input" min="0" step="1" />
+                    <div class="fieldDescription">Ensures at least this many minutes remain before the end of a movie.</div>
+                </div>
+
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="MinRemainingMinutesEpisodes">Minimum Remaining Minutes (Episodes)</label>
+                    <input id="MinRemainingMinutesEpisodes" name="MinRemainingMinutesEpisodes" type="number" is="emby-input" min="0" step="1" />
+                    <div class="fieldDescription">Ensures at least this many minutes remain before the end of a TV episode.</div>
+                </div>
+
+                <div class="paperList" style="padding: 14px 16px; margin: 16px 0; border-radius: 6px; background: rgba(255,255,255,0.04);">
+                    <div style="font-weight: 600; margin-bottom: 6px;">Live Start-Time Preview (2-Hour Movie)</div>
+                    <div id="JellySurfPreviewWindow" style="font-size: 0.92em; opacity: 0.85; margin-bottom: 4px;"></div>
+                    <div id="JellySurfPreviewMedian" style="font-size: 0.95em; margin-bottom: 2px;"></div>
+                    <div id="JellySurfPreviewP75" style="font-size: 0.95em;"></div>
+                </div>
+
+                <div class="selectContainer">
+                    <label class="selectLabel" for="defaultWatchFilter">Default Watch Status Filter</label>
+                    <select is="emby-select" id="defaultWatchFilter" name="DefaultWatchFilter" class="emby-select-withcolor emby-select">
+                        <option value="All">All items (watched &amp; unwatched)</option>
+                        <option value="Unwatched">Unwatched only</option>
+                        <option value="Watched">Watched only (rewatches)</option>
+                    </select>
+                    <div class="fieldDescription">Default watch status filter used when surfing via API or Quick Surf.</div>
+                </div>
+
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="RecentHistorySize">Recent History Buffer Size</label>
+                    <input id="RecentHistorySize" name="RecentHistorySize" type="number" is="emby-input" min="0" step="1" />
+                    <div class="fieldDescription">Number of recent picks remembered per user to avoid immediate repeats (0 disables history).</div>
+                </div>
+
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="IncludedGenres">Included Genres (comma-separated, optional)</label>
+                    <input id="IncludedGenres" name="IncludedGenres" type="text" is="emby-input" placeholder="e.g. Sci-Fi, Comedy, Action" />
+                    <div class="fieldDescription">Leave blank to include all genres.</div>
+                </div>
+
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused">Included Libraries (optional)</label>
+                    <div id="IncludedLibrariesContainer" style="margin-top: 6px; margin-bottom: 4px;"></div>
+                    <div class="fieldDescription">Select specific libraries to surf, or leave all unchecked to include every movie/TV library.</div>
+                </div>
+
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused">Google TV / Channel Preset Order</label>
+                    <div id="ChannelPresetOrderList" style="margin-top: 6px; margin-bottom: 6px;"></div>
+                    <div class="fieldDescription">Controls the numbered order (01, 02, ...) shown in Jellyfin's native JellySurf channel. Run <strong>Refresh Internet Channels</strong> after changing order.</div>
+                </div>
+
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    <button is="emby-button" type="submit" class="raised button-submit emby-button" style="flex: 1 1 180px;">
+                        <span>Save</span>
+                    </button>
+                    <button is="emby-button" type="button" id="QuickSurfTestBtn" class="raised emby-button" style="flex: 0 0 auto;">
+                        <span>Quick Surf</span>
+                    </button>
+                </div>
+                <div id="QuickSurfResult" class="fieldDescription" style="margin-top: 8px;"></div>
+            </form>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        (function () {
+            const pluginId = '8d3f9c4b-7a2e-4f18-9c61-2b5e4d8a1f30';
+            const PRESET_DEFS = [
+                { key: 'movies-watched', name: 'Surf Watched Movie' },
+                { key: 'movies-all', name: 'Surf Random Movie' },
+                { key: 'movies-unwatched', name: 'Surf Unwatched Movie' },
+                { key: 'episodes-all', name: 'Surf Random Episode' },
+                { key: 'both-all', name: 'Surf Anything' }
+            ];
+            let currentPresetOrder = PRESET_DEFS.map((p) => p.key);
+            let loadedIncludedLibraryIds = [];
+            let renderedLibraryIds = [];
+
+            function formatDuration(totalSeconds) {
+                const secs = Math.max(0, Math.floor(totalSeconds));
+                const hours = Math.floor(secs / 3600);
+                const mins = Math.floor((secs % 3600) / 60);
+                const remSecs = secs % 60;
+                const pad = (n) => String(n).padStart(2, '0');
+                return hours > 0 ? (hours + ':' + pad(mins) + ':' + pad(remSecs)) : (pad(mins) + ':' + pad(remSecs));
+            }
+
+            function computeSampleStart(u, runtimeSeconds, minPctRaw, maxPctRaw, biasRaw, minRemainingMinutes) {
+                const minPct = Math.min(100, Math.max(0, minPctRaw)) / 100;
+                let maxPct = Math.min(100, Math.max(0, maxPctRaw)) / 100;
+                if (maxPct < minPct) {
+                    maxPct = minPct;
+                }
+
+                const minRemainingSeconds = Math.max(0, minRemainingMinutes) * 60;
+                const remainingCapSeconds = Math.max(0, runtimeSeconds - minRemainingSeconds);
+                const pctMaxSeconds = Math.round(runtimeSeconds * maxPct);
+                const maxSeconds = Math.min(pctMaxSeconds, remainingCapSeconds);
+                const minSeconds = Math.min(Math.round(runtimeSeconds * minPct), maxSeconds);
+
+                if (maxSeconds <= 0) {
+                    return { seconds: 0, pct: 0, minSeconds: 0, maxSeconds: 0 };
+                }
+
+                const bias = biasRaw > 0 ? biasRaw : 1.0;
+                const f = Math.pow(u, bias);
+                const rawSeconds = Math.floor(minSeconds + (maxSeconds - minSeconds) * f);
+                const snapped = Math.min(maxSeconds, Math.max(minSeconds, rawSeconds));
+                const pct = (snapped / runtimeSeconds) * 100;
+                return { seconds: snapped, pct, minSeconds, maxSeconds };
+            }
+
+            function updatePreview(page) {
+                const runtimeSeconds = 120 * 60;
+                const minPct = parseFloat(page.querySelector('#MinStartPercent').value) || 0;
+                const maxPct = parseFloat(page.querySelector('#MaxStartPercent').value);
+                const bias = parseFloat(page.querySelector('#BiasExponent').value) || 1.0;
+                const minRemMovies = parseInt(page.querySelector('#MinRemainingMinutesMovies').value, 10);
+
+                const effectiveMaxPct = Number.isFinite(maxPct) ? maxPct : 75;
+                const effectiveMinRem = Number.isFinite(minRemMovies) ? minRemMovies : 15;
+
+                const median = computeSampleStart(0.5, runtimeSeconds, minPct, effectiveMaxPct, bias, effectiveMinRem);
+                const p75 = computeSampleStart(0.75, runtimeSeconds, minPct, effectiveMaxPct, bias, effectiveMinRem);
+
+                page.querySelector('#JellySurfPreviewWindow').textContent =
+                    'Effective start window: ' + formatDuration(median.minSeconds) + ' to ' + formatDuration(median.maxSeconds);
+                page.querySelector('#JellySurfPreviewMedian').textContent =
+                    'Median (50th percentile): ' + formatDuration(median.seconds) + ' (' + median.pct.toFixed(1) + '%)';
+                page.querySelector('#JellySurfPreviewP75').textContent =
+                    '75th percentile: ' + formatDuration(p75.seconds) + ' (' + p75.pct.toFixed(1) + '%)';
+            }
+
+            function normalizeGuid(val) {
+                return String(val || '').replace(/-/g, '').toLowerCase();
+            }
+
+            function renderLibraries(page, libraries, selectedIds) {
+                const container = page.querySelector('#IncludedLibrariesContainer');
+                container.textContent = '';
+                renderedLibraryIds = [];
+
+                const selectedSet = new Set((selectedIds || []).map(normalizeGuid));
+
+                if (!libraries || libraries.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'fieldDescription';
+                    empty.textContent = 'No movie or TV libraries found.';
+                    container.appendChild(empty);
+                    return;
+                }
+
+                libraries.forEach((lib) => {
+                    const libId = String(lib.id || lib.ItemId || '');
+                    const libName = String(lib.name || lib.Name || 'Library');
+                    const collectionType = String(lib.collectionType || lib.CollectionType || '').toLowerCase();
+                    if (!libId) {
+                        return;
+                    }
+                    if (collectionType && collectionType !== 'movies' && collectionType !== 'tvshows' && collectionType !== 'mixed') {
+                        return;
+                    }
+
+                    renderedLibraryIds.push(libId);
+
+                    const wrapper = document.createElement('label');
+                    wrapper.className = 'emby-checkbox-label';
+                    wrapper.style.display = 'flex';
+                    wrapper.style.alignItems = 'center';
+                    wrapper.style.marginBottom = '6px';
+
+                    const input = document.createElement('input');
+                    input.type = 'checkbox';
+                    input.setAttribute('is', 'emby-checkbox');
+                    input.className = 'cs-library-checkbox';
+                    input.dataset.libraryId = libId;
+                    input.checked = selectedSet.has(normalizeGuid(libId));
+
+                    const span = document.createElement('span');
+                    span.textContent = collectionType ? (libName + ' (' + collectionType + ')') : libName;
+
+                    wrapper.appendChild(input);
+                    wrapper.appendChild(span);
+                    container.appendChild(wrapper);
+                });
+            }
+
+            async function loadLibraries(page, selectedIds) {
+                try {
+                    const options = await ApiClient.getJSON(ApiClient.getUrl('JellySurf/Options'));
+                    if (options && Array.isArray(options.libraries)) {
+                        renderLibraries(page, options.libraries, selectedIds);
+                        return;
+                    }
+                } catch {
+                    // Fallback to virtual folders if JellySurf/Options is unavailable.
+                }
+
+                try {
+                    const folders = await ApiClient.getVirtualFolders();
+                    renderLibraries(page, folders, selectedIds);
+                } catch {
+                    renderLibraries(page, [], selectedIds);
+                }
+            }
+
+            function normalizePresetOrder(order) {
+                const validKeys = new Set(PRESET_DEFS.map((p) => p.key));
+                const next = [];
+                if (Array.isArray(order)) {
+                    order.forEach((raw) => {
+                        const key = String(raw || '').trim().toLowerCase();
+                        if (validKeys.has(key) && next.indexOf(key) === -1) {
+                            next.push(key);
+                        }
+                    });
+                }
+                PRESET_DEFS.forEach((p) => {
+                    if (next.indexOf(p.key) === -1) {
+                        next.push(p.key);
+                    }
+                });
+                return next;
+            }
+
+            function renderPresetOrder(page) {
+                const container = page.querySelector('#ChannelPresetOrderList');
+                container.textContent = '';
+
+                currentPresetOrder.forEach((key, idx) => {
+                    const def = PRESET_DEFS.find((p) => p.key === key);
+                    const row = document.createElement('div');
+                    row.style.display = 'flex';
+                    row.style.alignItems = 'center';
+                    row.style.justifyContent = 'space-between';
+                    row.style.gap = '10px';
+                    row.style.padding = '8px 10px';
+                    row.style.marginBottom = '6px';
+                    row.style.borderRadius = '6px';
+                    row.style.background = 'rgba(255,255,255,0.05)';
+
+                    const label = document.createElement('span');
+                    const prefix = String(idx + 1).padStart(2, '0');
+                    label.textContent = prefix + ' - ' + (def ? def.name : key);
+                    label.style.fontWeight = '500';
+
+                    const actions = document.createElement('div');
+                    actions.style.display = 'flex';
+                    actions.style.gap = '6px';
+
+                    const upBtn = document.createElement('button');
+                    upBtn.type = 'button';
+                    upBtn.className = 'raised emby-button';
+                    upBtn.textContent = 'Move Up';
+                    upBtn.disabled = idx === 0;
+                    upBtn.style.padding = '4px 10px';
+                    upBtn.style.minWidth = '0';
+                    upBtn.addEventListener('click', () => {
+                        if (idx === 0) {
+                            return;
+                        }
+                        const tmp = currentPresetOrder[idx - 1];
+                        currentPresetOrder[idx - 1] = currentPresetOrder[idx];
+                        currentPresetOrder[idx] = tmp;
+                        renderPresetOrder(page);
+                    });
+
+                    const downBtn = document.createElement('button');
+                    downBtn.type = 'button';
+                    downBtn.className = 'raised emby-button';
+                    downBtn.textContent = 'Move Down';
+                    downBtn.disabled = idx === currentPresetOrder.length - 1;
+                    downBtn.style.padding = '4px 10px';
+                    downBtn.style.minWidth = '0';
+                    downBtn.addEventListener('click', () => {
+                        if (idx >= currentPresetOrder.length - 1) {
+                            return;
+                        }
+                        const tmp = currentPresetOrder[idx + 1];
+                        currentPresetOrder[idx + 1] = currentPresetOrder[idx];
+                        currentPresetOrder[idx] = tmp;
+                        renderPresetOrder(page);
+                    });
+
+                    actions.appendChild(upBtn);
+                    actions.appendChild(downBtn);
+                    row.appendChild(label);
+                    row.appendChild(actions);
+                    container.appendChild(row);
+                });
+            }
+
+            const page = document.querySelector('#JellySurfConfigPage');
+
+            ['#MinStartPercent', '#MaxStartPercent', '#BiasExponent', '#MinRemainingMinutesMovies'].forEach((selector) => {
+                page.querySelector(selector).addEventListener('input', () => updatePreview(page));
+            });
+
+            page.addEventListener('pageshow', () => {
+                Dashboard.showLoadingMsg();
+                ApiClient.getPluginConfiguration(pluginId).then((config) => {
+                    page.querySelector('#DefaultMediaType').value = config.DefaultMediaType || 'Movies';
+                    const resolvedWatchFilter = (config.DefaultWatchFilter && config.DefaultWatchFilter !== 'All')
+                        ? config.DefaultWatchFilter
+                        : (config.UnwatchedOnlyByDefault ? 'Unwatched' : 'All');
+                    page.querySelector('#defaultWatchFilter').value = resolvedWatchFilter;
+                    page.querySelector('#MinStartPercent').value = config.MinStartPercent ?? 0;
+                    page.querySelector('#MaxStartPercent').value = config.MaxStartPercent ?? 75;
+                    page.querySelector('#BiasExponent').value = config.BiasExponent ?? 2.2;
+                    page.querySelector('#MinRemainingMinutesMovies').value = config.MinRemainingMinutesMovies ?? 15;
+                    page.querySelector('#MinRemainingMinutesEpisodes').value = config.MinRemainingMinutesEpisodes ?? 5;
+                    page.querySelector('#RecentHistorySize').value = config.RecentHistorySize ?? 15;
+                    page.querySelector('#IncludedGenres').value = Array.isArray(config.IncludedGenres)
+                        ? config.IncludedGenres.join(', ')
+                        : '';
+
+                    loadedIncludedLibraryIds = Array.isArray(config.IncludedLibraryIds) ? config.IncludedLibraryIds : [];
+                    currentPresetOrder = normalizePresetOrder(config.ChannelPresetOrder);
+                    renderPresetOrder(page);
+                    updatePreview(page);
+                    return loadLibraries(page, loadedIncludedLibraryIds);
+                }).finally(() => {
+                    Dashboard.hideLoadingMsg();
+                });
+            });
+
+            page.querySelector('#JellySurfConfigForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                Dashboard.showLoadingMsg();
+
+                ApiClient.getPluginConfiguration(pluginId).then((config) => {
+                    const selectedWatchFilter = page.querySelector('#defaultWatchFilter').value || 'All';
+                    config.DefaultMediaType = page.querySelector('#DefaultMediaType').value || 'Movies';
+                    config.DefaultWatchFilter = selectedWatchFilter;
+                    config.UnwatchedOnlyByDefault = selectedWatchFilter === 'Unwatched';
+                    config.MinStartPercent = parseFloat(page.querySelector('#MinStartPercent').value) || 0;
+                    config.MaxStartPercent = parseFloat(page.querySelector('#MaxStartPercent').value) || 75;
+                    config.BiasExponent = parseFloat(page.querySelector('#BiasExponent').value) || 2.2;
+                    config.MinRemainingMinutesMovies = parseInt(page.querySelector('#MinRemainingMinutesMovies').value, 10) || 0;
+                    config.MinRemainingMinutesEpisodes = parseInt(page.querySelector('#MinRemainingMinutesEpisodes').value, 10) || 0;
+                    config.RecentHistorySize = parseInt(page.querySelector('#RecentHistorySize').value, 10) || 0;
+
+                    const genresRaw = page.querySelector('#IncludedGenres').value || '';
+                    config.IncludedGenres = genresRaw
+                        .split(',')
+                        .map((g) => g.trim())
+                        .filter((g) => g.length > 0);
+
+                    const libraryCheckboxes = page.querySelectorAll('.cs-library-checkbox');
+                    if (libraryCheckboxes.length > 0) {
+                        const selected = [];
+                        libraryCheckboxes.forEach((cb) => {
+                            if (cb.checked && cb.dataset.libraryId) {
+                                selected.push(cb.dataset.libraryId);
+                            }
+                        });
+                        const renderedSet = new Set(renderedLibraryIds.map(normalizeGuid));
+                        const preservedUnknown = loadedIncludedLibraryIds.filter((id) => !renderedSet.has(normalizeGuid(id)));
+                        config.IncludedLibraryIds = [...selected, ...preservedUnknown];
+                    }
+
+                    config.ChannelPresetOrder = currentPresetOrder.slice();
+
+                    return ApiClient.updatePluginConfiguration(pluginId, config);
+                }).then((result) => {
+                    Dashboard.processPluginConfigurationUpdateResult(result);
+                }).finally(() => {
+                    Dashboard.hideLoadingMsg();
+                });
+
+                return false;
+            });
+
+            page.querySelector('#QuickSurfTestBtn').addEventListener('click', async () => {
+                const btn = page.querySelector('#QuickSurfTestBtn');
+                const resultEl = page.querySelector('#QuickSurfResult');
+                const mediaType = page.querySelector('#DefaultMediaType').value || 'Movies';
+                const watchFilter = page.querySelector('#defaultWatchFilter').value || 'All';
+
+                btn.disabled = true;
+                resultEl.textContent = 'Surfing...';
+
+                const formatPick = (pick, playedOn) => {
+                    const year = pick.productionYear ? (' (' + pick.productionYear + ')') : '';
+                    const series = pick.mediaType === 'Episode' && pick.seriesName ? (pick.seriesName + ' - ') : '';
+                    const pct = Number.isFinite(pick.percentOfRuntime) ? (Number(pick.percentOfRuntime).toFixed(1) + '%') : '0.0%';
+                    const suffix = playedOn ? (' • Playing on ' + playedOn) : ' • Picked only (no active player session)';
+                    return series + pick.title + year + ' at ' + pick.startOffsetFormatted + ' (' + pct + ' of ' + pick.runtimeFormatted + ')' + suffix;
+                };
+
+                try {
+                    const token = ApiClient.accessToken();
+                    let authHeader = '';
+                    if (typeof ApiClient.getAuthorizationHeader === 'function') {
+                        authHeader = String(ApiClient.getAuthorizationHeader() || '');
+                        if (authHeader && !/Token=/i.test(authHeader)) {
+                            authHeader += ', Token="' + token + '"';
+                        }
+                    }
+                    if (!authHeader) {
+                        authHeader = 'MediaBrowser Token="' + token + '"';
+                    }
+                    const headers = {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Authorization': authHeader,
+                        'X-MediaBrowser-Token': token
+                    };
+
+                    const playResp = await fetch(ApiClient.getUrl('JellySurf/Play'), {
+                        method: 'POST',
+                        headers,
+                        body: JSON.stringify({ mediaType, watchFilter }),
+                        credentials: 'same-origin'
+                    });
+
+                    if (playResp.ok) {
+                        const data = await playResp.json();
+                        resultEl.textContent = formatPick(data.pick, data.deviceName || 'active session');
+                        return;
+                    }
+
+                    const pickResp = await fetch(ApiClient.getUrl('JellySurf/Pick'), {
+                        method: 'POST',
+                        headers,
+                        body: JSON.stringify({ mediaType, watchFilter }),
+                        credentials: 'same-origin'
+                    });
+
+                    if (pickResp.ok) {
+                        const pick = await pickResp.json();
+                        resultEl.textContent = formatPick(pick, null);
+                    } else {
+                        const err = await pickResp.json().catch(() => null);
+                        resultEl.textContent = err?.message || ('Surf test failed (' + pickResp.status + ').');
+                    }
+                } catch (err) {
+                    resultEl.textContent = err?.message || 'Surf test failed.';
+                } finally {
+                    btn.disabled = false;
+                }
+            });
+        })();
+    </script>
+</div>
+</body>
+</html>

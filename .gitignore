@@ -1,0 +1,20 @@
+# .NET build outputs
+bin/
+obj/
+*.user
+*.suo
+*.cache
+.vs/
+
+# Release packaging output
+dist/
+
+# Local OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local AI / agent tooling
+.gemini/
+.impeccable/
