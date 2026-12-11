@@ -9,11 +9,31 @@ public class JellySurfPresetsTests
     [Fact]
     public void AllPresets_HaveUniqueKeysItemIdsAndMediaSourceIds_WithWatchedMoviesFirst()
     {
-        Assert.Equal(5, JellySurfPresets.All.Count);
+        Assert.Equal(11, JellySurfPresets.All.Count);
         Assert.Equal("movies-watched", JellySurfPresets.All[0].Key);
-        Assert.Equal(5, JellySurfPresets.All.Select(p => p.Key).Distinct(StringComparer.OrdinalIgnoreCase).Count());
-        Assert.Equal(5, JellySurfPresets.All.Select(p => p.ItemId).Distinct(StringComparer.OrdinalIgnoreCase).Count());
-        Assert.Equal(5, JellySurfPresets.All.Select(p => p.MediaSourceId).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        Assert.Equal(11, JellySurfPresets.All.Select(p => p.Key).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        Assert.Equal(11, JellySurfPresets.All.Select(p => p.ItemId).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        Assert.Equal(11, JellySurfPresets.All.Select(p => p.MediaSourceId).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+    }
+
+    [Fact]
+    public void GenrePresets_AreMovieOnly_AndCarryGenreFilters()
+    {
+        var genres = JellySurfPresets.All.Where(p => p.GenreFilter.Count > 0).ToList();
+
+        Assert.Equal(
+            new[] { "movies-comedy", "movies-action", "movies-scifi", "movies-horror", "movies-thriller", "movies-drama" },
+            genres.Select(p => p.Key).ToArray());
+        Assert.All(genres, p =>
+        {
+            Assert.Equal(SurfMediaType.Movies, p.MediaType);
+            Assert.Equal(WatchStatusFilter.All, p.WatchFilter);
+        });
+        Assert.Equal(new[] { "Comedy" }, JellySurfPresets.All.Single(p => p.Key == "movies-comedy").GenreFilter);
+        Assert.Equal(
+            new[] { "Science Fiction", "Sci-Fi" },
+            JellySurfPresets.All.Single(p => p.Key == "movies-scifi").GenreFilter);
+        Assert.All(JellySurfPresets.All.Where(p => p.GenreFilter.Count == 0), p => Assert.Empty(p.GenreFilter));
     }
 
     [Theory]
@@ -22,6 +42,7 @@ public class JellySurfPresetsTests
     [InlineData("jellysurf:v3:movies-unwatched", SurfMediaType.Movies, WatchStatusFilter.Unwatched)]
     [InlineData("jellysurf:v3:episodes-all", SurfMediaType.Episodes, WatchStatusFilter.All)]
     [InlineData("jellysurf:v3:both-all", SurfMediaType.Both, WatchStatusFilter.All)]
+    [InlineData("jellysurf:v3:movies-comedy", SurfMediaType.Movies, WatchStatusFilter.All)]
     [InlineData("jellysurf:v2:movies-all", SurfMediaType.Movies, WatchStatusFilter.All)]
     [InlineData("jellysurf:v2:movies-watched", SurfMediaType.Movies, WatchStatusFilter.Watched)]
     [InlineData("jellysurf:v2:movies-unwatched", SurfMediaType.Movies, WatchStatusFilter.Unwatched)]
@@ -44,18 +65,20 @@ public class JellySurfPresetsTests
         Assert.Equal(expectedWatchFilter, preset.WatchFilter);
     }
 
+    private static readonly string[] DefaultKeyOrder =
+    [
+        "movies-watched", "movies-all", "movies-unwatched", "episodes-all", "both-all",
+        "movies-comedy", "movies-action", "movies-scifi", "movies-horror", "movies-thriller", "movies-drama"
+    ];
+
     [Fact]
     public void GetOrdered_NullOrEmpty_PutsWatchedMoviesFirst()
     {
         var fromNull = JellySurfPresets.GetOrdered(null);
         var fromEmpty = JellySurfPresets.GetOrdered(Array.Empty<string>());
 
-        Assert.Equal(
-            new[] { "movies-watched", "movies-all", "movies-unwatched", "episodes-all", "both-all" },
-            fromNull.Select(p => p.Key).ToArray());
-        Assert.Equal(
-            new[] { "movies-watched", "movies-all", "movies-unwatched", "episodes-all", "both-all" },
-            fromEmpty.Select(p => p.Key).ToArray());
+        Assert.Equal(DefaultKeyOrder, fromNull.Select(p => p.Key).ToArray());
+        Assert.Equal(DefaultKeyOrder, fromEmpty.Select(p => p.Key).ToArray());
     }
 
     [Fact]
@@ -71,8 +94,25 @@ public class JellySurfPresetsTests
         });
 
         Assert.Equal(
-            new[] { "episodes-all", "both-all", "movies-watched", "movies-all", "movies-unwatched" },
+            new[] { "episodes-all", "both-all" }.Concat(DefaultKeyOrder.Except(new[] { "episodes-all", "both-all" })),
             ordered.Select(p => p.Key).ToArray());
+    }
+
+    [Fact]
+    public void GetOrdered_HiddenKeys_AreExcludedAndDoNotConsumeOrderSlots()
+    {
+        var hidden = new[] { "movies-watched", "movies-drama", "MOVIES-ACTION" };
+
+        var fromDefaults = JellySurfPresets.GetOrdered(null, hidden);
+        var fromCustomOrder = JellySurfPresets.GetOrdered(new[] { "movies-drama", "movies-all", "movies-comedy" }, hidden);
+
+        Assert.Equal(
+            DefaultKeyOrder.Except(new[] { "movies-watched", "movies-drama", "movies-action" }),
+            fromDefaults.Select(p => p.Key).ToArray());
+        Assert.Equal(
+            new[] { "movies-all", "movies-comedy" }.Concat(
+                DefaultKeyOrder.Except(new[] { "movies-all", "movies-comedy", "movies-watched", "movies-drama", "movies-action" })),
+            fromCustomOrder.Select(p => p.Key).ToArray());
     }
 
     [Fact]
@@ -83,6 +123,16 @@ public class JellySurfPresetsTests
         Assert.NotNull(preset);
         Assert.Equal("movies-watched", preset!.Key);
         Assert.Equal(WatchStatusFilter.Watched, preset.WatchFilter);
+    }
+
+    [Fact]
+    public void MatchPlayback_MatchesGenrePresetByMediaSourceId()
+    {
+        var preset = JellySurfPresets.MatchPlayback("jellysurf-src:movies-comedy", null, null, null);
+
+        Assert.NotNull(preset);
+        Assert.Equal("movies-comedy", preset!.Key);
+        Assert.Equal(new[] { "Comedy" }, preset.GenreFilter);
     }
 
     [Fact]

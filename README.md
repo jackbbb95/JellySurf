@@ -31,7 +31,7 @@
 
 ## Preset Channels
 
-JellySurf registers a native **JellySurf** channel with 5 ready-to-flip presets, defaulting to **Watched Movies** first for instant comfort rewatches:
+JellySurf registers a native **JellySurf** channel with 11 ready-to-flip presets, defaulting to **Watched Movies** first for instant comfort rewatches:
 
 <p align="center">
   <img src="Jellyfin.Plugin.JellySurf/Resources/assets/movies-watched.jpg" alt="CH 01 - Watched Movies" width="155" />
@@ -40,6 +40,16 @@ JellySurf registers a native **JellySurf** channel with 5 ready-to-flip presets,
   <img src="Jellyfin.Plugin.JellySurf/Resources/assets/episodes-all.jpg" alt="CH 04 - Random Episode" width="155" />
   <img src="Jellyfin.Plugin.JellySurf/Resources/assets/both-all.jpg" alt="CH 05 - Surf Anything" width="155" />
 </p>
+<p align="center">
+  <img src="Jellyfin.Plugin.JellySurf/Resources/assets/movies-comedy.jpg" alt="CH 06 - Surf Comedy" width="155" />
+  <img src="Jellyfin.Plugin.JellySurf/Resources/assets/movies-action.jpg" alt="CH 07 - Surf Action" width="155" />
+  <img src="Jellyfin.Plugin.JellySurf/Resources/assets/movies-scifi.jpg" alt="CH 08 - Surf Sci-Fi" width="155" />
+  <img src="Jellyfin.Plugin.JellySurf/Resources/assets/movies-horror.jpg" alt="CH 09 - Surf Horror" width="155" />
+  <img src="Jellyfin.Plugin.JellySurf/Resources/assets/movies-thriller.jpg" alt="CH 10 - Surf Thriller" width="155" />
+  <img src="Jellyfin.Plugin.JellySurf/Resources/assets/movies-drama.jpg" alt="CH 11 - Surf Drama" width="155" />
+</p>
+
+Genre tiles match the genre names in your library metadata (`Science Fiction` or `Sci-Fi` either way). Hide any tile you don't want in the plugin settings.
 
 ---
 
@@ -48,7 +58,7 @@ JellySurf registers a native **JellySurf** channel with 5 ready-to-flip presets,
 - **Works Natively Everywhere**: Appears as a standard Jellyfin channel on **Google TV, Android TV, Apple TV, Roku, iOS, Android, and Web**—no browser extensions, no custom HTML injection, and no Live TV tuner transcoding.
 - **Instant Redirect with Direct Play**: Selecting any preset plays a tiny 3-second local trigger and immediately swaps the active session to a randomly picked item from your library at the calculated offset.
 - **Per-User Recent History**: Remembers recent picks per user (`RecentHistorySize = 15` by default) so repeated flips stay fresh.
-- **Full Dashboard Controls**: Customize preset ordering (`01`–`05`), library/genre filters, watch status defaults, and test with **Quick Surf** in **Dashboard → Plugins → JellySurf**.
+- **Full Dashboard Controls**: Reorder tiles, hide the ones you don't want, set library/genre filters, and test with **Quick Surf** in **Dashboard → Plugins → JellySurf**.
 
 ### Start-Biased Jump Curve
 
@@ -83,7 +93,7 @@ All endpoints except `assets/*.jpg` require standard Jellyfin authentication (`A
   }
   ```
 - `POST /JellySurf/Play` — Picks a random item and dispatches `PlayNow` to `targetSessionId` (or the caller's active session).
-- `GET /JellySurf/assets/{name}.jpg` — Serves embedded channel artwork (`channel-thumb`, `movies-watched`, `movies-all`, `movies-unwatched`, `episodes-all`, `both-all`).
+- `GET /JellySurf/assets/{name}.jpg` — Serves embedded channel artwork (`channel-thumb` plus one image per preset, e.g. `movies-watched`, `both-all`, `movies-comedy`).
 
 </details>
 

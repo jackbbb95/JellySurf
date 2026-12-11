@@ -41,7 +41,8 @@ public class JellySurfChannel : IChannel, IRequiresMediaInfoCallback
     {
         get
         {
-            var ordered = JellySurfPresets.GetOrdered(Plugin.Instance?.Configuration.ChannelPresetOrder);
+            var config = Plugin.Instance?.Configuration;
+            var ordered = JellySurfPresets.GetOrdered(config?.ChannelPresetOrder, config?.HiddenChannelPresets);
             return $"{AssetVersion}-{string.Join(",", ordered.Select(p => p.Key))}";
         }
     }
@@ -72,7 +73,8 @@ public class JellySurfChannel : IChannel, IRequiresMediaInfoCallback
 
     public Task<ChannelItemResult> GetChannelItems(InternalChannelItemQuery query, CancellationToken cancellationToken)
     {
-        var orderedPresets = JellySurfPresets.GetOrdered(Plugin.Instance?.Configuration.ChannelPresetOrder);
+        var config = Plugin.Instance?.Configuration;
+        var orderedPresets = JellySurfPresets.GetOrdered(config?.ChannelPresetOrder, config?.HiddenChannelPresets);
         var baseApiUrl = ResolveLoopbackApiBaseUrl();
 
         var allItems = orderedPresets
