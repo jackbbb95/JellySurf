@@ -17,6 +17,11 @@ public class JellySurfPresetsTests
     }
 
     [Theory]
+    [InlineData("jellysurf:v2:movies-all", SurfMediaType.Movies, WatchStatusFilter.All)]
+    [InlineData("jellysurf:v2:movies-watched", SurfMediaType.Movies, WatchStatusFilter.Watched)]
+    [InlineData("jellysurf:v2:movies-unwatched", SurfMediaType.Movies, WatchStatusFilter.Unwatched)]
+    [InlineData("jellysurf:v2:episodes-all", SurfMediaType.Episodes, WatchStatusFilter.All)]
+    [InlineData("jellysurf:v2:both-all", SurfMediaType.Both, WatchStatusFilter.All)]
     [InlineData("jellysurf:movies-all", SurfMediaType.Movies, WatchStatusFilter.All)]
     [InlineData("jellysurf:movies-watched", SurfMediaType.Movies, WatchStatusFilter.Watched)]
     [InlineData("jellysurf:movies-unwatched", SurfMediaType.Movies, WatchStatusFilter.Unwatched)]
@@ -78,11 +83,15 @@ public class JellySurfPresetsTests
     [Fact]
     public void MatchPlayback_MatchesByExternalIdCaseInsensitively()
     {
-        var preset = JellySurfPresets.MatchPlayback(null, "JELLYSURF:EPISODES-ALL", null, null);
+        var v2Preset = JellySurfPresets.MatchPlayback(null, "JELLYSURF:V2:EPISODES-ALL", null, null);
+        var legacyPreset = JellySurfPresets.MatchPlayback(null, "JELLYSURF:EPISODES-ALL", null, null);
 
-        Assert.NotNull(preset);
-        Assert.Equal("episodes-all", preset!.Key);
-        Assert.Equal(SurfMediaType.Episodes, preset.MediaType);
+        Assert.NotNull(v2Preset);
+        Assert.Equal("episodes-all", v2Preset!.Key);
+        Assert.Equal(SurfMediaType.Episodes, v2Preset.MediaType);
+
+        Assert.NotNull(legacyPreset);
+        Assert.Equal("episodes-all", legacyPreset!.Key);
     }
 
     [Fact]

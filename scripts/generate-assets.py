@@ -240,8 +240,8 @@ def render_poster_html(spec: dict) -> str:
 <style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   html, body {{
-    width: 600px;
-    height: 900px;
+    width: 720px;
+    height: 720px;
     overflow: hidden;
     position: relative;
     font-family: "Avenir Next", "Helvetica Neue", -apple-system, sans-serif;
@@ -262,9 +262,9 @@ def render_poster_html(spec: dict) -> str:
   .canvas {{
     position: relative;
     z-index: 2;
-    width: 600px;
-    height: 900px;
-    padding: 38px 44px 145px;
+    width: 720px;
+    height: 720px;
+    padding: 32px 36px 135px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -300,11 +300,11 @@ def render_poster_html(spec: dict) -> str:
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 4px 0;
+    padding: 6px 0;
   }}
   .art-stage svg {{
     display: block;
-    width: 352px;
+    width: 268px;
     max-width: 100%;
     height: auto;
   }}
@@ -313,27 +313,27 @@ def render_poster_html(spec: dict) -> str:
     flex-direction: column;
     align-items: center;
     text-align: center;
-    padding-top: 4px;
+    padding-top: 2px;
   }}
   .accent-bar {{
-    width: 72px;
-    height: 6px;
-    border-radius: 3px;
+    width: 48px;
+    height: 4px;
+    border-radius: 2px;
     background: {spec["accent"]};
-    margin-bottom: 16px;
-  }}
-  .title {{
-    font-size: 56px;
-    font-weight: 800;
-    line-height: 1.02;
-    letter-spacing: -0.03em;
-    color: {spec["title_color"]};
     margin-bottom: 12px;
   }}
+  .title {{
+    font-size: 44px;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: {spec["title_color"]};
+    margin-bottom: 8px;
+  }}
   .subtitle {{
-    font-size: 21px;
+    font-size: 19px;
     font-weight: 500;
-    line-height: 1.3;
+    line-height: 1.28;
     letter-spacing: -0.005em;
     color: {spec["subtitle_color"]};
   }}
@@ -351,7 +351,7 @@ def render_poster_html(spec: dict) -> str:
     </div>
     <div class="bottom">
       <div class="accent-bar"></div>
-      <h1 class="title">{line1}<br />{line2}</h1>
+      <h1 class="title">{line1} {line2}</h1>
       <p class="subtitle">{subtitle}</p>
     </div>
   </div>
@@ -518,7 +518,7 @@ def main() -> int:
         tmp_dir = Path(tmp)
         for spec in POSTERS:
             out_path = ASSETS_DIR / spec["filename"]
-            render_to_jpg(render_poster_html(spec), out_path, 600, 900, tmp_dir)
+            render_to_jpg(render_poster_html(spec), out_path, 720, 720, tmp_dir)
             print(f"Generated {out_path.relative_to(ROOT_DIR)} ({out_path.stat().st_size} bytes)")
 
         banner_path = ASSETS_DIR / "channel-thumb.jpg"

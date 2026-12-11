@@ -24,7 +24,7 @@ public static partial class JellySurfPresets
     [
         new(
             Key: "movies-watched",
-            ItemId: "jellysurf:movies-watched",
+            ItemId: "jellysurf:v2:movies-watched",
             MediaSourceId: "jellysurf-src:movies-watched",
             Name: "Surf Watched Movie",
             MediaType: SurfMediaType.Movies,
@@ -32,7 +32,7 @@ public static partial class JellySurfPresets
             Overview: "Jump into a random movie you've already watched (comfort rewatch)."),
         new(
             Key: "movies-all",
-            ItemId: "jellysurf:movies-all",
+            ItemId: "jellysurf:v2:movies-all",
             MediaSourceId: "jellysurf-src:movies-all",
             Name: "Surf Random Movie",
             MediaType: SurfMediaType.Movies,
@@ -40,7 +40,7 @@ public static partial class JellySurfPresets
             Overview: "Jump into a random movie from your library at a start-biased timestamp."),
         new(
             Key: "movies-unwatched",
-            ItemId: "jellysurf:movies-unwatched",
+            ItemId: "jellysurf:v2:movies-unwatched",
             MediaSourceId: "jellysurf-src:movies-unwatched",
             Name: "Surf Unwatched Movie",
             MediaType: SurfMediaType.Movies,
@@ -48,7 +48,7 @@ public static partial class JellySurfPresets
             Overview: "Jump into a random unwatched movie from your library."),
         new(
             Key: "episodes-all",
-            ItemId: "jellysurf:episodes-all",
+            ItemId: "jellysurf:v2:episodes-all",
             MediaSourceId: "jellysurf-src:episodes-all",
             Name: "Surf Random Episode",
             MediaType: SurfMediaType.Episodes,
@@ -56,7 +56,7 @@ public static partial class JellySurfPresets
             Overview: "Jump into a random TV episode at a start-biased timestamp."),
         new(
             Key: "both-all",
-            ItemId: "jellysurf:both-all",
+            ItemId: "jellysurf:v2:both-all",
             MediaSourceId: "jellysurf-src:both-all",
             Name: "Surf Anything",
             MediaType: SurfMediaType.Both,
@@ -106,7 +106,9 @@ public static partial class JellySurfPresets
             return null;
         }
 
-        return All.FirstOrDefault(p => string.Equals(p.ItemId, itemId, StringComparison.OrdinalIgnoreCase));
+        return All.FirstOrDefault(p =>
+            string.Equals(p.ItemId, itemId, StringComparison.OrdinalIgnoreCase)
+            || string.Equals($"jellysurf:{p.Key}", itemId, StringComparison.OrdinalIgnoreCase));
     }
 
     public static JellySurfPreset? FindByMediaSourceId(string? mediaSourceId)
