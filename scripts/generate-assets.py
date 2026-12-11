@@ -264,7 +264,7 @@ def render_poster_html(spec: dict) -> str:
     z-index: 2;
     width: 720px;
     height: 720px;
-    padding: 32px 36px 135px;
+    padding: 28px 32px 115px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -272,40 +272,35 @@ def render_poster_html(spec: dict) -> str:
   .top-bar {{
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
   }}
   .ch-pill {{
     display: inline-flex;
     align-items: center;
-    padding: 7px 14px;
+    padding: 8px 18px;
     border-radius: 999px;
     background: {spec["pill_bg"]};
-    border: 1.5px solid {spec["pill_border"]};
+    border: 2px solid {spec["pill_border"]};
     color: {spec["accent"]};
-    font-size: 15px;
+    font-size: 20px;
     font-weight: 800;
     letter-spacing: 0.12em;
     font-variant-numeric: tabular-nums;
     line-height: 1;
   }}
-  .brand-tag {{
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.36);
-  }}
   .art-stage {{
     flex: 1;
+    min-height: 360px;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 6px 0;
+    padding: 8px 0;
   }}
   .art-stage svg {{
     display: block;
-    width: 268px;
+    width: 380px;
     max-width: 100%;
+    max-height: 360px;
     height: auto;
   }}
   .bottom {{
@@ -313,29 +308,15 @@ def render_poster_html(spec: dict) -> str:
     flex-direction: column;
     align-items: center;
     text-align: center;
-    padding-top: 2px;
-  }}
-  .accent-bar {{
-    width: 48px;
-    height: 4px;
-    border-radius: 2px;
-    background: {spec["accent"]};
-    margin-bottom: 12px;
+    padding-top: 4px;
   }}
   .title {{
-    font-size: 44px;
+    font-size: 56px;
     font-weight: 800;
-    line-height: 1.05;
+    line-height: 1.04;
     letter-spacing: -0.03em;
     color: {spec["title_color"]};
-    margin-bottom: 8px;
-  }}
-  .subtitle {{
-    font-size: 19px;
-    font-weight: 500;
-    line-height: 1.28;
-    letter-spacing: -0.005em;
-    color: {spec["subtitle_color"]};
+    white-space: nowrap;
   }}
 </style>
 </head>
@@ -344,15 +325,12 @@ def render_poster_html(spec: dict) -> str:
   <div class="canvas">
     <div class="top-bar">
       <div class="ch-pill">{channel}</div>
-      <div class="brand-tag">JELLYSURF</div>
     </div>
     <div class="art-stage">
       {spec["svg"]}
     </div>
     <div class="bottom">
-      <div class="accent-bar"></div>
       <h1 class="title">{line1} {line2}</h1>
-      <p class="subtitle">{subtitle}</p>
     </div>
   </div>
 </body>
